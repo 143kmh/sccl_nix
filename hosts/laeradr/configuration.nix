@@ -77,16 +77,16 @@
         hash = "sha256-hkgl+jT8KusQGJ+Hr7dn9BimwKMnhvJXcwxXhcqc8gU=";
       };
       pierdolAuth = {
-        version = "0.1.7";
-        hash = "sha256-egORPnkrIS9Byl24dMDkwNNnxPkmNmY/jtmC2FfF6eA=";
+        version = "0.1.8";
+        hash = "sha256-KQtjrX1DNv0kLXsGJNtmrJ0iMG0GZFTbfG0i85rvjPo=";
       };
       pierdolChat = {
         version = "0.1.6";
         hash = "sha256-0aaNWpuei/k691nH5Qw9n9jMdiZclbM38bN5cJDBBp4=";
       };
       pierdolPlaytime = {
-        version = "0.1.4";
-        hash = "sha256-IKtqYqkloAQdmXlo36EfcRveQyXOmEUqm+vIo9X+Ndc=";
+        version = "0.1.5";
+        hash = "sha256-3mnxJlXASyjAyOuOFVhVUnrlHkn0gsnOoHsTtKk8MiA=";
       };
       protocolLib = {
         version = "dev-build-2026-11-04";

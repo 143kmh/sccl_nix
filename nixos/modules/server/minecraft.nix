@@ -257,7 +257,11 @@ let
     scoreboard-teams:
       enabled: false
     playerlist-objective:
-      enabled: false
+      enabled: true
+      value: "%ping%"
+      fancy-value: "<#abb5c7>%ping%"
+      title: "ping"
+      render-type: INTEGER
     belowname-objective:
       enabled: false
     prevent-spectator-effect:
@@ -911,6 +915,7 @@ in {
         whitelist-sync-seconds: 60
         session-lease-seconds: 60
         login-command: login
+        skin-restorer-sync: true
         EOF
         mv -f -- "$temporary" ${lib.escapeShellArg "${cfg.dataDir}/plugins/PierdolAuth/config.yml"}
         temporary=""
