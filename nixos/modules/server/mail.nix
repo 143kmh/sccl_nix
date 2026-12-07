@@ -216,7 +216,9 @@ in {
         iptables -t nat -C PREROUTING -i ${extIf} -p tcp --dport ${toString p} -j DNAT --to-destination ${containerIp}:${toString p} 2>/dev/null || iptables -t nat -A PREROUTING -i ${extIf} -p tcp --dport ${toString p} -j DNAT --to-destination ${containerIp}:${toString p}
       '') forwardedPorts)) + "\n" + ''
         iptables -C FORWARD -d ${containerIp} -p tcp -m multiport --dports ${forwardPortsSpec} -j ACCEPT 2>/dev/null || iptables -I FORWARD -d ${containerIp} -p tcp -m multiport --dports ${forwardPortsSpec} -j ACCEPT
-      '';
+      '' + lib.optionalString config.sccl.wireguard.enable (lib.concatMapStringsSep "\n" (p: ''
+        iptables -t nat -C PREROUTING -i wg0 -d ${config.sccl.wireguard.serverAddress}/32 -p tcp --dport ${toString p} -j DNAT --to-destination ${containerIp}:${toString p} 2>/dev/null || iptables -t nat -A PREROUTING -i wg0 -d ${config.sccl.wireguard.serverAddress}/32 -p tcp --dport ${toString p} -j DNAT --to-destination ${containerIp}:${toString p}
+      '') [ 993 465 ]);
     };
 
     sccl.proxy.sites.webmail = {

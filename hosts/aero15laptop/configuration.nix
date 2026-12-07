@@ -29,8 +29,9 @@
     nix-ld.enable = true;
   };
 
-  ###########################  ###########################  ###########################  ###########################  ###########################
-  # WIREGUARD
+  # mail over wireguard
+  networking.hosts."10.100.0.1" = [ "mail.sccl.cc" ];
+
   sops.secrets = lib.genAttrs [
     "wireguard/laeradr-endpoint"
     "wireguard/laeradr-public-key"
