@@ -26,6 +26,7 @@ scrape / rules: 15s.
 | job | source | metrics |
 |---|---|---|
 | node | localhost:9100 | cpu, memory, disks, network, temperatures, zfs arc, pressure, systemd |
+| node | [textfile](../nixos/modules/server/monitoring/security.nix) | inbound tcp syn and udp by port and interface, wireguard peers with a handshake in the last 5m |
 | nginx | localhost:9113 | connections and requests |
 | gif-app | localhost:8083/metrics | gif.sccl.cc app metrics |
 | prometheus | localhost:9090 | prom++ memory, series, ingestion rate and storage size |
@@ -41,6 +42,7 @@ scrape / rules: 15s.
 | container journals | `/tank/mon/journal/<container>`, 256m each |
 | gatus db | `/tank/mon/gatus/db` |
 | infra dashboards | [jsonnet](../nixos/modules/server/monitoring/dashboards/) |
+| [security](../nixos/modules/server/monitoring/dashboards/security.jsonnet) | ssh logins, fail2ban, nginx probes, wireguard and ingress by service |
 | gif dashboards | `/tank/mon/grafana/dashboards/gif`, from ci |
 
 ## ## logs

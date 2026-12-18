@@ -97,7 +97,7 @@ in {
 
   packages.${system} = {
     prompp = pkgs.callPackage ./nixos/modules/server/monitoring/prompp.nix {};
-    monitoring-dashboards = pkgs.callPackage ./nixos/modules/server/monitoring/dashboards {};
+    monitoring-dashboards = pkgs.callPackage ./nixos/modules/server/monitoring/dashboards { security = true; };
   };
 
   checks.${system} = import ./nixos/modules/server/monitoring/checks.nix {

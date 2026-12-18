@@ -3,6 +3,8 @@ let
   cfg = config.sccl.monitoring;
   containers = builtins.attrNames config.containers;
 in {
+  imports = [ ./security.nix ];
+
   options.sccl.monitoring = {
     enable = lib.mkEnableOption "prom++ + grafana + loki + alertmanager";
 
@@ -351,7 +353,7 @@ in {
             type = "file";
             disableDeletion = false;
             allowUiUpdates = false;
-            options.path = pkgs.callPackage ./dashboards {};
+            options.path = pkgs.callPackage ./dashboards { security = cfg.security.enable; };
           }];
         };
         datasources.settings = {

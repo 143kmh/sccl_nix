@@ -1,4 +1,4 @@
-{ runCommand, fetchFromGitHub, go-jsonnet, jq }:
+{ runCommand, fetchFromGitHub, go-jsonnet, jq, lib, security ? false }:
 
 let
   grafonnet = fetchFromGitHub {
@@ -30,4 +30,9 @@ in runCommand "infrastructure-dashboards" {
   jsonnet -J vendor ${./logs.jsonnet} > "$out/logs.json"
   jq -e '.uid == "sccl-host" and (.panels | length > 20)' "$out/host.json" > /dev/null
   jq -e '.uid == "sccl-logs" and (.panels | length == 2)' "$out/logs.json" > /dev/null
+  ${lib.optionalString security ''
+    jsonnet -J vendor ${./security.jsonnet} > "$out/security.json"
+    jq -e '.uid == "security" and .title == "security" and (.panels | length >= 8)
+      and all(.panels[]; .title == (.title | ascii_downcase))' "$out/security.json" > /dev/null
+  ''}
 ''
