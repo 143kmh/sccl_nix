@@ -271,6 +271,7 @@
     monitoring = {
       enable = true;
       security.enable = true;
+      hardware.enable = true;
     };
 
     # couldn't decide whether to use grafana or gatus, so fuck it, i'm using both.

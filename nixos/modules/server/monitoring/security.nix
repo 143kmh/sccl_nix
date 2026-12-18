@@ -69,18 +69,12 @@ in {
       access_log syslog:server=unix:/dev/log,tag=sccl_probe,nohostname sccl_probe if=$sccl_probe;
     '';
 
-    services.prometheus.exporters.node = {
-      enabledCollectors = [ "textfile" ];
-      extraFlags = [ "--collector.textfile.directory=${dir}" ];
-    };
-
     # don't fuck with iptables
     systemd.services.sccl-ingress = {
       wantedBy = [ "multi-user.target" ];
       serviceConfig = sandbox // {
         Type = "oneshot";
         RemainAfterExit = true;
-        RuntimeDirectory = "sccl-monitor";
         ExecStart = "${pkgs.nftables}/bin/nft -f ${rules}";
         ExecStop = "${pkgs.nftables}/bin/nft destroy table inet sccl_monitor";
       };

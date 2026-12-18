@@ -1,4 +1,4 @@
-{ runCommand, fetchFromGitHub, go-jsonnet, jq, lib, security ? false }:
+{ runCommand, fetchFromGitHub, go-jsonnet, jq, lib, security ? false, hardware ? false }:
 
 let
   grafonnet = fetchFromGitHub {
@@ -34,5 +34,12 @@ in runCommand "infrastructure-dashboards" {
     jsonnet -J vendor ${./security.jsonnet} > "$out/security.json"
     jq -e '.uid == "security" and .title == "security" and (.panels | length >= 8)
       and all(.panels[]; .title == (.title | ascii_downcase))' "$out/security.json" > /dev/null
+  ''}
+  ${lib.optionalString hardware ''
+    jsonnet -J vendor -m "$out" ${./hardware.jsonnet}
+    for name in power storage; do
+      jq -e --arg name "$name" '.uid == $name and .title == $name and (.panels | length > 4)
+        and all(.panels[]; .title == (.title | ascii_downcase))' "$out/$name.json" > /dev/null
+    done
   ''}
 ''

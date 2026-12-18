@@ -3,7 +3,7 @@ let
   cfg = config.sccl.monitoring;
   containers = builtins.attrNames config.containers;
 in {
-  imports = [ ./security.nix ];
+  imports = [ ./security.nix ./hardware.nix ];
 
   options.sccl.monitoring = {
     enable = lib.mkEnableOption "prom++ + grafana + loki + alertmanager";
@@ -46,6 +46,7 @@ in {
   };
 
   config = lib.mkIf cfg.enable (let
+    textfile = cfg.security.enable || cfg.hardware.enable;
     telegramEnabled = cfg.telegram.enable;
     alertReceiver = if telegramEnabled then "telegram" else "null";
     alertReceivers = lib.optional telegramEnabled {
@@ -258,7 +259,8 @@ in {
 
     systemd.tmpfiles.rules = [
       "d /tank/mon/prometheus/data 0700 prometheus prometheus -"
-    ] ++ map (name: "d /tank/mon/journal/${name} 2750 root systemd-journal -") containers;
+    ] ++ lib.optional textfile "d /run/sccl-monitor 0755 root root -"
+      ++ map (name: "d /tank/mon/journal/${name} 2750 root systemd-journal -") containers;
 
     # metrics live on the dataset
     systemd.services.prometheus = {
@@ -276,8 +278,8 @@ in {
       enable = true;
       listenAddress = "127.0.0.1";
       port = 9100;
-      enabledCollectors = [ "systemd" "zfs" "hwmon" "pressure" ];
-      extraFlags = [
+      enabledCollectors = [ "systemd" "zfs" "hwmon" "pressure" ] ++ lib.optional textfile "textfile";
+      extraFlags = lib.optional textfile "--collector.textfile.directory=/run/sccl-monitor" ++ [
         "--collector.systemd.unit-include=.+[.]service"
         "--collector.systemd.unit-exclude=(run-.*|user@.*|user-runtime-dir@.*|session-.*)[.]service"
         "--collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run)($|/)|^/nix/store$"
@@ -353,7 +355,10 @@ in {
             type = "file";
             disableDeletion = false;
             allowUiUpdates = false;
-            options.path = pkgs.callPackage ./dashboards { security = cfg.security.enable; };
+            options.path = pkgs.callPackage ./dashboards {
+              security = cfg.security.enable;
+              hardware = cfg.hardware.enable;
+            };
           }];
         };
         datasources.settings = {
