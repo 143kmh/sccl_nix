@@ -1,12 +1,8 @@
-{ pkgs, pkgs-unstable, ... }:
+{ pkgs, ... }:
 let
-  # temp fix
-  opencode = pkgs-unstable.opencode.overrideAttrs (old: {
-    postPatch = (old.postPatch or "") + ''
-      substituteInPlace packages/cli/script/build.ts \
-        --replace-fail 'splitting: true,' 'splitting: false,'
-    '';
-  });
+  pin = builtins.fromJSON (builtins.readFile ./pin.json);
+  source = builtins.getFlake "github:anomalyco/opencode/${pin.rev}";
+  opencode = source.packages.${pkgs.stdenv.hostPlatform.system}.opencode;
 
   devops-skills = pkgs.fetchFromGitHub {
     owner = "abdullahkhawer";

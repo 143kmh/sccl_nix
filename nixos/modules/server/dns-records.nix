@@ -42,7 +42,7 @@
     { name = "obsi"; type = "A"; content = "$PUBLIC_IP"; proxied = false; }
     { name = "@"; type = "A"; content = "$PUBLIC_IP"; proxied = true; }
     { name = "www"; type = "A"; content = "$PUBLIC_IP"; proxied = false; }
-    { name = "bred"; type = "A"; content = "$PUBLIC_IP"; proxied = false; }
+    { name = "bred"; type = "A"; content = "$PUBLIC_IP"; proxied = true; }
     { name = "shiza"; type = "A"; content = "$PUBLIC_IP"; proxied = false; }
     { name = "xkb"; type = "A"; content = "$PUBLIC_IP"; proxied = true; }
     { name = "otp-migrate"; type = "A"; content = "$PUBLIC_IP"; proxied = true; }
