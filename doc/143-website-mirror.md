@@ -12,6 +12,9 @@ requires a trusted certificate with the configured name.
    `curl --resolve NAME:443:IP https://NAME/` and inspect the normal response.
    Do not use `-k`, a guessed SNI, or a Cloudflare edge address instead of the
    direct origin. An Origin CA certificate is not normally public-CA trusted.
+   Require the direct canonical app hostname with a nonredirecting response;
+   a name such as `www.143aim.club` that redirects to the canonical site is not
+   a suitable upstream.
 2. Check the site's actual login responses, cookie writes and logout before
    publishing any DNS. **Cookies with `Domain=143aim.club` are not safe
    here.** Session/Steam/Discord/auth cookies on the main site must be
@@ -33,21 +36,32 @@ requires a trusted certificate with the configured name.
 
 Only GET/HEAD to the canonical Russian and English public routes explicitly
 listed in the module are forwarded; the allowlist also includes Next static
-bundles, the existing art/font directory, and the favicon. Requests are sent
+bundles, the art/font directory, the three public static-clicking guide images,
+and the favicon. Requests are sent
 without bodies or client headers (including Cookie and Authorization).
-Original query strings are discarded. The public Octagon page can pass only
-rebuilt `design=arena5`, `tab=card|fighters|championship|history` and `view=league`
-parameters, regardless of their order on input. `tab=mine` is blocked.
+Original query strings are discarded. The Octagon landing page keeps its
+no-query public behavior. Its public query can contain only rebuilt
+`design=arena5`, `tab=card|fighters|championship|history`, `mode=quick`,
+`week=1…999` and `view=league` options, regardless of input order. Quick mode
+uses the public league view. `tab=mine` is never sent to the origin and
+instead redirects locally to the same-language public Octagon landing page.
+Rules and both local Reaction routes are available; `/reaction` and
+`/en/reaction` redirect only to their same-host Reaction Simple pages.
 Responses cannot set cookies and upstream redirects are not passed through.
 Test each allowed URL, static assets, public Octagon tabs and hard navigation
 after provisioning. The mirror intentionally does not support API calls,
 Next client-router data, other query-dependent views, image optimization or
-login. It does not strip external links from public HTML.
+login. Reaction exercises remain local-only; stats and leaderboards via API are
+not mirrored. It does not strip external links from public HTML.
 
 Verify that a write to a public path is denied, a private/profile/auth/Sync
 path is not forwarded, and the origin receives neither authentication
 headers nor cookies. Test with disposable fixture markers only, not real
-credentials. A gateway 502 is expected if the configured upstream certificate
+credentials. Upstream connect/send/read timeouts are 5/10/20 seconds (these
+are operation/inactivity bounds, not one total deadline). Public HTML reuses
+the existing `general` per-address zone, with a 20-request burst and HTTP 429
+when exceeded; other vhosts using `general` share the same counters. Static
+assets and ACME are not limited by this mirror. A gateway 502 is expected if the configured upstream certificate
 cannot be verified. Roll back by disabling the option and restoring only
 the separately approved DNS change if any; existing virtual hosts are not
 part of this change.
