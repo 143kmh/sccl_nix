@@ -2,34 +2,39 @@
 let
   cfg = config.sccl.websiteMirror143;
   mirrorHost = "ru.143aim.club";
-  originHost = "ru-origin.143aim.club";
-  octet = "(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])";
+  edgeHost = "ru-edge.143aim.club";
+  nginxSupportsResolve = lib.versionAtLeast (lib.getVersion config.services.nginx.package) "1.27.3";
+  hasLoopbackResolver = config.services.unbound.enable
+    && lib.elem "127.0.0.1" (config.services.unbound.settings.server.interface or [ ])
+    && (config.services.unbound.settings.server.port or 53) == 53;
   ready = config.sccl.proxy.enable && config.services.nginx.enable
-    && cfg.originIPv4 != null && cfg.originTLSName == originHost;
+    && nginxSupportsResolve && hasLoopbackResolver && cfg.originTLSName == edgeHost;
 in {
   options.sccl.websiteMirror143 = {
-    enable = lib.mkEnableOption "143 Aim Club mirror (requires the dedicated Hetzner gateway)";
-    originIPv4 = lib.mkOption {
-      type = lib.types.nullOr (lib.types.strMatching "${octet}([.]${octet}){3}");
-      default = null;
-      description = "Direct IPv4 of the verified dedicated Hetzner HTTPS gateway.";
-    };
+    enable = lib.mkEnableOption "143 Aim Club mirror (requires the dedicated HTTPS tunnel)";
     originTLSName = lib.mkOption {
-      type = lib.types.nullOr (lib.types.enum [ originHost ]);
+      type = lib.types.nullOr (lib.types.enum [ edgeHost ]);
       default = null;
-      description = "Explicitly selects the dedicated HTTPS gateway identity; no primary-site fallback.";
+      description = "Explicitly selects the dedicated Cloudflare edge identity; no direct or primary-site fallback.";
     };
   };
 
   config = lib.mkIf cfg.enable {
     assertions = [{
       assertion = ready;
-      message = "The 143 mirror requires existing Nginx, the general zone and explicit direct IPv4 plus ru-origin.143aim.club.";
+      message = "The 143 mirror requires the existing general zone, Nginx >= 1.27.3, Unbound on 127.0.0.1:53 and explicit ru-edge.143aim.club.";
     }];
 
     services.nginx.appendHttpConfig = lib.mkIf ready ''
       log_format sccl_143_mirror_status
         '$time_iso8601 $status $upstream_status $request_time $upstream_response_time';
+      # DNS updates are scoped to this upstream; do not change the host resolver.
+      upstream sccl_143_edge_pool {
+        zone sccl_143_edge_pool 64k;
+        resolver 127.0.0.1 ipv6=off;
+        resolver_timeout 5s;
+        server ${edgeHost}:443 resolve;
+      }
     '';
 
     services.nginx.virtualHosts.${mirrorHost} = lib.mkIf ready {
@@ -47,7 +52,7 @@ in {
         extraConfig = ''
           # No URI in proxy_pass: the dedicated gateway receives the original target.
           # The gateway is the only authority for routes, methods, redirects and sessions.
-          proxy_pass https://${cfg.originIPv4};
+          proxy_pass https://sccl_143_edge_pool;
           proxy_http_version 1.1;
           proxy_connect_timeout 5s;
           proxy_send_timeout 10s;
@@ -55,7 +60,7 @@ in {
           proxy_next_upstream off;
 
           proxy_pass_request_headers off;
-          proxy_set_header Host ${originHost};
+          proxy_set_header Host ${edgeHost};
           proxy_set_header Connection "";
           proxy_set_header Accept $http_accept;
           proxy_set_header Accept-Language $http_accept_language;
@@ -71,7 +76,7 @@ in {
           proxy_set_header If-Range $http_if_range;
 
           proxy_ssl_server_name on;
-          proxy_ssl_name ${originHost};
+          proxy_ssl_name ${edgeHost};
           proxy_ssl_verify on;
           proxy_ssl_verify_depth 4;
           proxy_ssl_trusted_certificate ${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt;
