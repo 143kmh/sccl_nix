@@ -3,9 +3,13 @@
 This is the transport side only. It is **disabled on every host** until the
 dedicated Hetzner gateway is built, tested and separately approved. The
 mirror vhost `ru.143aim.club` uses its own ACME certificate and forceSSL.
-It has one upstream: an explicitly verified direct Hetzner IPv4 with TLS SNI
-and HTTP Host both set to `ru-origin.143aim.club`. It never falls back to
-`143aim.club`, `www`, or an unverified certificate.
+It has one upstream: `ru-edge.143aim.club`, with TLS SNI and HTTP Host
+fixed to that name and the edge certificate verified using public CAs.
+The existing Unbound listener on `127.0.0.1:53` resolves that name only
+for this Nginx upstream (Nginx 1.27.3+). DNS rotations do not need a
+reload. IPv4 is used so the edge verifies the agreed IPv4 egress.
+There is no hard-coded destination IP, direct fallback, primary-site
+fallback or fallback to the temporary `ru-edge-check.143aim.club` probe.
 
 ## Contract before activation
 
@@ -26,10 +30,21 @@ and HTTP Host both set to `ru-origin.143aim.club`. It never falls back to
   Expire any legacy site-wide sensitive cookies **before** mirror DNS goes
   live. The third-party TLS terminator can see and alter browser traffic,
   including session cookies, callback queries and response content.
-- Verify the direct origin certificate and expected hostname instead of
-  using the main-site or CDN IP/name as a fallback. Confirm public DNS and
-  HTTP-01/port 80/CAA separately before requesting issuance. Do not relax
-  certificate validation to get around a provisioning failure.
+- Publish only the dedicated upstream through a named Cloudflare Tunnel
+  into the isolated Hetzner gateway. Keep the application off public origin
+  ingress. The connector authenticates to Cloudflare with a dedicated
+  credential stored only on Hetzner; it must also verify the gateway
+  certificate and expected TLS name using the correct CA. Limit the tunnel
+  to the exact hostname with a default deny/404.
+- Add an exact-host Cloudflare WAF block for requests not from the approved
+  relay egress IP, before any relevant skip rule. Match Cloudflare's actual
+  peer IP, not a header supplied by a client. Bypass the Cloudflare cache on
+  this upstream, including cookies and OAuth callbacks. Do not use the
+  probe hostname to serve application traffic.
+- Verify the edge certificate, the relay IP allowlist, tunnel routing and
+  the gateway certificate before enabling the leaf. Verify separately that
+  the public mirror can obtain its own ACME certificate. Do not relax any
+  certificate verification to get around a provisioning failure.
 - The HTTPS vhost logs only timestamp, status and timings; no IP, path,
   query or headers. Raw HTTPS transport error messages are discarded
   because they can include the full request. NixOS generates its own
@@ -45,8 +60,9 @@ other vhosts with `general` share that budget. With DNS-only clients this
 uses the actual ingress address, not an untrusted forwarded header.
 Upstream connect/send/read timeouts are 5/10/20 seconds; these are
 operation/inactivity limits, not an overall request deadline.
-No relay cache is enabled. With full media downloads, origin and relay
-bandwidth still scale with uncached viewer traffic.
+No relay cache is enabled. Media bandwidth scales with viewer traffic.
+Check Cloudflare's service terms and approved video delivery before serving
+guide MP4s via the tunnel.
 
 Before enabling, prove the gateway serves newly published URLs without
 relay configuration changes; verify private route rejects, credential-free
