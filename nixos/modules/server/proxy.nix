@@ -2,19 +2,10 @@
 let
   cfg = config.sccl.proxy;
   serverCfg = config.sccl.server;
-  syncRelay = cfg.octagonSyncTestRelay;
-  ipv4Octet = "(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])";
 in {
+  imports = [ ./octagon-sync-test-relay.nix ];
   options.sccl.proxy = {
     enable = lib.mkEnableOption "nginx reverse proxy with ACME wildcard";
-    octagonSyncTestRelay = {
-      enable = lib.mkEnableOption "loopback-only Octagon Sync TLS test relay";
-      upstreamIPv4 = lib.mkOption {
-        type = lib.types.nullOr (lib.types.strMatching "${ipv4Octet}([.]${ipv4Octet}){3}");
-        default = null;
-        description = "Private IPv4 of the dedicated Octagon Sync HTTPS listener on Hetzner, reached over WireGuard.";
-      };
-    };
     sites = lib.mkOption {
       type = lib.types.attrsOf (lib.types.submodule {
         options = {
@@ -45,13 +36,6 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
-    assertions = [
-      {
-        assertion = !syncRelay.enable || syncRelay.upstreamIPv4 != null;
-        message = "sccl.proxy.octagonSyncTestRelay requires the private Hetzner HTTPS listener IPv4.";
-      }
-    ];
-
     # nginx must read ACME certs (dir is rwxr-x--- acme:acme)
     users.users.nginx.extraGroups = [ "acme" ];
 
@@ -62,17 +46,6 @@ in {
       recommendedOptimisation = true;
       recommendedGzipSettings = true;
       recommendedBrotliSettings = true;
-
-      # Separate loopback socket: existing HTTPS virtual hosts keep port 443.
-      # This is raw TCP: no local TLS termination or PROXY-header injection.
-      streamConfig = lib.mkIf (syncRelay.enable && syncRelay.upstreamIPv4 != null) ''
-        server {
-          listen 127.0.0.1:19443;
-          proxy_connect_timeout 3s;
-          proxy_timeout 30s;
-          proxy_pass ${syncRelay.upstreamIPv4}:443;
-        }
-      '';
 
       appendHttpConfig = ''
         limit_req_zone $binary_remote_addr zone=general:10m rate=10r/s;

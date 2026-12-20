@@ -316,6 +316,10 @@
     silverbullet.enable = true;
     proxy = {
       enable = true;
+      octagonSyncTestRelay = {
+        upstreamIPv4 = lib.mkDefault null; # Set to the agreed private Hetzner address after adding its peer.
+        enable = lib.mkDefault (config.sccl.proxy.octagonSyncTestRelay.upstreamIPv4 != null);
+      };
       sites = {
         git = {
           upstream = "http://10.69.0.10:3000";
