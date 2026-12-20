@@ -8,6 +8,7 @@
     ./wireguard.nix
     ./dns.nix
     ./proxy.nix
+    ./website-mirror.nix
     ./databases.nix
     ./discord-bridge.nix
     ./forgejo
