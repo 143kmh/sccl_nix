@@ -3,7 +3,6 @@ let
   cfg = config.sccl.proxy;
   serverCfg = config.sccl.server;
 in {
-  imports = [ ./octagon-sync-test-relay.nix ];
   options.sccl.proxy = {
     enable = lib.mkEnableOption "nginx reverse proxy with ACME wildcard";
     sites = lib.mkOption {
