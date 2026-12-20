@@ -314,6 +314,11 @@
     # just haven't gotten around to making it really fucking cool
     # and tweaking it to fit my workflow yet.
     silverbullet.enable = true;
+    websiteMirror143 = {
+      enable = true;
+      originTLSName = "ru-edge.143aim.club";
+    };
+
     proxy = {
       enable = true;
       sites = {
