@@ -46,6 +46,7 @@
       peers = [
         # { publicKey = "..."; allowedIPs = [ "10.100.0.2/32" ]; }
         { publicKey = "1OocjDwhGOeZrr2/OI+AMvq2nfuxwDYJoxbdBt6tdmc="; allowedIPs = [ "10.100.0.2/32" ]; } # aero15laptop
+        { publicKey = "mmDdgg4sFCS+0P6ytEiLOr3yap24uGJ4zOLajSHGfVg="; allowedIPs = [ "10.100.0.143/32" ]; } # Octagon Sync preflight (Hetzner)
       ];
     };
     databases = {
@@ -317,8 +318,8 @@
     proxy = {
       enable = true;
       octagonSyncTestRelay = {
-        upstreamIPv4 = lib.mkDefault null; # Set to the agreed private Hetzner address after adding its peer.
-        enable = lib.mkDefault (config.sccl.proxy.octagonSyncTestRelay.upstreamIPv4 != null);
+        enable = true;
+        upstreamIPv4 = "10.100.0.143";
       };
       sites = {
         git = {

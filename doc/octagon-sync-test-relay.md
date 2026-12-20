@@ -1,6 +1,7 @@
 # Octagon Sync: loopback relay for review
 
-Disabled by default. This adds no public listener, certificate, firewall rule, or DNS
+Disabled by default; only the `laeradr` host opts into this preflight.
+This adds no public listener, certificate, firewall rule, or DNS
 record. Existing Nginx listeners, including port 443, are unchanged. The private
 loopback socket starts at most eight short-lived relay processes at a time.
 
@@ -11,13 +12,9 @@ origin firewall. The origin must present the test hostname's certificate and
 serve only the credential-free readiness endpoint, returning HTTP 204. Do not
 use production Sync tokens or point the relay at a management listener.
 
-The `laeradr` host profile imports the relay through its existing proxy module
-and already wires its enable flag to the optional upstream address. After adding
-the agreed peer and its exact /32 route to `sccl.wireguard.peers`, set
-`sccl.proxy.octagonSyncTestRelay.upstreamIPv4` to the corresponding private
-Hetzner address in the host configuration. The checked-in value remains null
-until a real peer and address are agreed. The build rejects an enabled relay
-without exactly one configured peer for that /32.
+The `laeradr` host profile enables the private loopback relay and configures a
+dedicated Hetzner WireGuard peer with its exact /32. The build rejects an
+enabled relay without exactly one configured peer for the upstream /32.
 
 Build the selected NixOS configuration before activation. Check that
 `ip -4 route get <origin-ip>` selects `wg0`, the correct /32 belongs to the
