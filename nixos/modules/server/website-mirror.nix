@@ -25,7 +25,7 @@ in {
       message = "The 143 mirror requires the existing general zone, Nginx >= 1.27.3, Unbound on 127.0.0.1:53 and explicit ru-edge.143aim.club.";
     }];
 
-    services.nginx.appendHttpConfig = lib.mkIf ready ''
+    services.nginx.commonHttpConfig = lib.mkIf ready ''
       log_format sccl_143_mirror_status
         '$time_iso8601 $status $upstream_status $request_time $upstream_response_time';
       # DNS updates are scoped to this upstream; do not change the host resolver.
