@@ -46,6 +46,13 @@ let
     '';
   };
   relay = relayWith { };
+  guideVideo = relay // {
+    extraConfig = relay.extraConfig + ''
+      # The guide downloads a complete clip and seeks within a local Blob.
+      max_ranges 0;
+      proxy_hide_header Accept-Ranges;
+    '';
+  };
   octagon = relayWith {
     query = "$website_mirror_143_query";
     before = ''
@@ -122,6 +129,7 @@ in {
         "~ ^/(?:en/)?tournaments/octagon$" = pages octagon;
         "~ ^/(?:_next/static|decadence-assets)/[A-Za-z0-9_./-]+$" = relay;
         "~ ^/media/guides/static-clicking/(?:cluster-tempo|bardoz-zeonlo-slow|donk-anticipation-clean)[.]webp$" = relay;
+        "~ ^/media/guides/static-clicking/(?:cluster-tempo|bardoz-zeonlo-slow|donk-anticipation-clean)[.]mp4$" = guideVideo;
         "= /favicon.ico" = relay;
         "@website_mirror_143_blocked".return = "404";
         "/".return = "404";

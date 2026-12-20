@@ -36,8 +36,8 @@ requires a trusted certificate with the configured name.
 
 Only GET/HEAD to the canonical Russian and English public routes explicitly
 listed in the module are forwarded; the allowlist also includes Next static
-bundles, the art/font directory, the three public static-clicking guide images,
-and the favicon. Requests are sent
+bundles, the art/font directory, the three public static-clicking guide posters and MP4s,
+and the favicon. The other guides and arbitrary media paths are not enabled. Requests are sent
 without bodies or client headers (including Cookie and Authorization).
 Original query strings are discarded. The Octagon landing page keeps its
 no-query public behavior. Its public query can contain only rebuilt
@@ -53,6 +53,17 @@ after provisioning. The mirror intentionally does not support API calls,
 Next client-router data, other query-dependent views, image optimization or
 login. Reaction exercises remain local-only; stats and leaderboards via API are
 not mirrored. It does not strip external links from public HTML.
+
+The Russian and English static-clicking guide share exactly three MP4s:
+`bardoz-zeonlo-slow.mp4`, `cluster-tempo.mp4`, and
+`donk-anticipation-clean.mp4`. The current guide fetches each complete file
+near the viewport and plays a local Blob. Range requests are neither forwarded
+nor served for these clips; normal seeking uses the complete local Blob.
+No proxy cache or special video rate limit is added. Every uncached clip
+uses its full filesize on both the origin-to-relay and relay-to-viewer links.
+Playback on slow links may start only after the clip finishes downloading.
+Watch egress before allowing more or larger media; do not broaden the
+allowlist to a whole upload directory.
 
 Verify that a write to a public path is denied, a private/profile/auth/Sync
 path is not forwarded, and the origin receives neither authentication
